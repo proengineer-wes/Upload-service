@@ -30,3 +30,56 @@ def build_object_key(original_filename: str) -> str:
     prefix = settings.S3_PREFIX.rstrip("/") + "/" if settings.S3_PREFIX else ""
     
     return f"{prefix}{date_prefix}/{uid}__{safe}"
+
+
+def validate_file_size(size_bytes: int) -> int:
+    if size_bytes <= 0:
+        raise ValueError("file is empty")
+
+    max_size = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+
+    if size_bytes > max_size:
+        raise ValueError(
+            f"file size exceeds limit of {settings.MAX_FILE_SIZE_MB}MB"
+        )
+
+    return size_bytes
+
+
+def get_file_extension(filename: str) -> str:
+    safe = sanitize_filename(filename)
+    return Path(safe).suffix.lower()
+
+
+def validate_file_extension(filename: str) -> str:
+    extension = get_file_extension(filename)
+
+    allowed_extensions = {
+        ext.strip().lower()
+        for ext in settings.ALLOWED_EXTENSIONS.split(",")
+        if ext.strip()
+    }
+
+    if extension not in allowed_extensions:
+        raise ValueError(f"file extension '{extension}' not allowed")
+
+    return extension
+
+
+def validate_upload_file(
+    filename: str,
+    content_type: str,
+    size_bytes: int,
+) -> dict:
+    safe_filename = sanitize_filename(filename)
+    extension = validate_file_extension(safe_filename)
+    validated_content_type = validate_content_type(content_type)
+    validated_size = validate_file_size(size_bytes)
+
+    return {
+        "filename": safe_filename,
+        "extension": extension,
+        "content_type": validated_content_type,
+        "size_bytes": validated_size,
+        "object_key": build_object_key(safe_filename),
+    }
