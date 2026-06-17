@@ -36,11 +36,11 @@ def validate_file_size(size_bytes: int) -> int:
     if size_bytes <= 0:
         raise ValueError("file is empty")
 
-    max_size = settings.MAX_FILE_SIZE_MB * 1024 * 1024
+    max_size = settings.MAX_UPLOAD_MB * 1024 * 1024
 
     if size_bytes > max_size:
         raise ValueError(
-            f"file size exceeds limit of {settings.MAX_FILE_SIZE_MB}MB"
+            f"file size exceeds limit of {settings.MAX_UPLOAD_MB}MB"
         )
 
     return size_bytes
